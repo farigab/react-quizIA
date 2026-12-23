@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import ArrowForward from '@mui/icons-material/ArrowForwardRounded';
 import Trophy from '@mui/icons-material/EmojiEventsRounded';
+import Sudoku from './Sudoku';
 import Art from './Art';
 import { Quiz, Memory, Words, MathGame, Tic, Order } from './Games';
 import '@fontsource-variable/nunito/index.css';
@@ -12,6 +13,7 @@ const games = [
   ['contas', 'Contas', 'Resolva os cálculos', MathGame],
   ['velha', 'Jogo da velha', 'Faça três em linha', Tic],
   ['ordem', 'Em ordem', 'Do menor ao maior', Order],
+  ['sudoku', 'Blocos 9×9', 'Encaixe as peças', Sudoku],
 ] as const;
 function read(key: string) {
   try {
@@ -116,7 +118,7 @@ export default function App() {
             <p>Jogue no seu ritmo, sem limite de tempo.</p>
             <div className="catalog">
               {games.map(([slug, title, hint], i) => (
-                <a key={slug} href={'#' + slug}>
+                <a className={'game-' + slug} key={slug} href={'#' + slug}>
                   <div className="picture">
                     <Art id={i} />
                   </div>
@@ -162,7 +164,11 @@ function Session({
       ) : (
         <Game
           done={(s, score) => {
-            if (game[0] === 'quiz' && score !== undefined && score > Number(read(recordKey))) {
+            if (
+              game[0] === 'quiz' &&
+              score !== undefined &&
+              score > Number(read(recordKey))
+            ) {
               save(recordKey, String(score));
               s = 'Novo recorde! ' + s;
             }

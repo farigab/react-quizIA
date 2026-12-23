@@ -149,6 +149,47 @@ export default function Art({ id }: { id: number }) {
             {tile(207, 86, 10, '3', '#e34e76')}
             {tile(150, 49, 0, '2', '#8051c9')}
           </g>,
+          <g transform="translate(150 70) rotate(-8)">
+            <rect
+              x="-64"
+              y="-63"
+              width="128"
+              height="132"
+              rx="12"
+              fill="#71371c"
+            />
+            <rect
+              x="-64"
+              y="-65"
+              width="128"
+              height="128"
+              rx="12"
+              fill="#aa5b2c"
+            />
+            {[1, 1, 0, 1, 2, 2, 1, 2, 2].map((n, i) => (
+              <g
+                key={i}
+                transform={`translate(${(i % 3) * 38 - 38} ${Math.floor(i / 3) * 38 - 38})`}
+              >
+                <rect
+                  x="-18"
+                  y="-18"
+                  width="36"
+                  height="36"
+                  rx="5"
+                  fill={n === 1 ? '#158267' : n === 2 ? '#ee9131' : '#ffe7bb'}
+                />
+                {n > 0 && (
+                  <path
+                    d="M-14 11V-14H14"
+                    stroke="#ffffff77"
+                    strokeWidth="4"
+                    fill="none"
+                  />
+                )}
+              </g>
+            ))}
+          </g>,
         ][id]
       }
     </svg>

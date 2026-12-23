@@ -1,0 +1,279 @@
+.catalog .game-sudoku {
+  order: -1;
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  background: #fff2d9;
+  color: #613115;
+}
+.catalog .game-sudoku .picture {
+  width: 40%;
+  background: #ffda99;
+  overflow: hidden;
+}
+.game-sudoku .art {
+  height: 130px;
+}
+.game-sudoku .caption {
+  flex: 1;
+  text-align: left;
+}
+.game-sudoku .caption span {
+  margin-left: 0;
+  color: #69401e;
+}
+.sudoku {
+  color: #502b17;
+  max-width: min(100%, 55svh);
+  margin: auto;
+}
+section:has(.sudoku) h1 {
+  color: #633218;
+  margin-bottom: 0;
+  line-height: 1;
+  font-family: Georgia, serif;
+}
+.sudoku button {
+  margin: 0;
+  min-height: 46px;
+  padding: 4px;
+  font-size: 1em;
+  border-color: #cba37a;
+  border-radius: 12px;
+}
+.sudokuBar,
+.tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.sudokuBar {
+  margin: 8px 0 11px;
+  font-size: 0.94em;
+  flex-wrap: wrap;
+}
+.sudokuBar strong {
+  font-size: 1.1em;
+}
+.sudokuBar button {
+  width: auto;
+  padding: 6px 10px;
+}
+.woodBoard {
+  background:
+    repeating-radial-gradient(
+      ellipse 120% 12% at 20% 30%,
+      transparent 0 12%,
+      #56280e15 14%,
+      transparent 17% 26%
+    ),
+    linear-gradient(115deg, #cf8147, #8d441c 45%, #b96730 77%, #914b26);
+  box-shadow:
+    inset 0 2px #ffcc82,
+    inset 0 -3px #693313,
+    0 4px 7px #54270030;
+}
+.woodBoard {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+}
+.woodBoard {
+  aspect-ratio: 1;
+  grid-template-rows: repeat(9, minmax(0, 1fr));
+  padding: 2%;
+  border-radius: 4%;
+  border: 1px solid #76380f;
+}
+.woodBoard button {
+  font-size: clamp(19px, 1.32em, 32px);
+  min-height: 0;
+  line-height: 1;
+  padding: 0;
+  border: 0;
+  outline-offset: -3px;
+  border-radius: 3px;
+  width: auto;
+  margin: 0.5px;
+  color: #006354;
+  background: linear-gradient(#fff8e9, #ffe9c9);
+  font-weight: 950;
+  box-shadow: inset 0 -2px #9d54142b;
+}
+.woodBoard button:nth-child(3n):not(:nth-child(9n)) {
+  margin-right: 3px;
+}
+.woodBoard
+  button:is(
+    :nth-child(n + 19):nth-child(-n + 27),
+    :nth-child(n + 46):nth-child(-n + 54)
+  ) {
+  margin-bottom: 3px;
+}
+.guide {
+  font-size: 0.95em;
+  font-weight: 750;
+  padding: 12px 0;
+}
+.sudoku button:disabled {
+  opacity: 0.55;
+}
+.tools {
+  margin-top: 12px;
+  gap: 12px;
+}
+.tools button {
+  gap: 7px;
+  background: #fff6e5;
+}
+.tools button:last-child {
+  background: #086951;
+  color: white;
+  border-color: #086951;
+}
+.sudoku summary {
+  cursor: pointer;
+  padding: 13px;
+  font-weight: 850;
+  text-align: center;
+}
+.sudoku details {
+  text-align: left;
+}
+.newGame button {
+  margin: 12px auto;
+}
+@media (max-width: 650px) {
+  .catalog .game-sudoku .art {
+    height: 112px;
+    width: 150%;
+    margin-left: -25%;
+  }
+  .game-sudoku .caption {
+    padding-left: 15px;
+  }
+  .sudokuBar {
+    font-size: 1rem;
+  }
+}
+@media (max-width: 370px) {
+  .sudokuBar button {
+    padding: 4px;
+  }
+  .woodBoard button {
+    font-size: 1.12em;
+  }
+}
+
+.tray {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.sudoku .tray button,
+.tray > div {
+  height: 94px;
+  background: #f5e3c8;
+  border: 2px solid #e4c7a3;
+  border-radius: 14px;
+  box-shadow: inset 0 3px 5px #71380220;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.tray button[aria-pressed='true'] {
+  background: #e0f1dd;
+  border-color: #086951;
+  box-shadow: 0 0 0 2px #086951;
+}
+.tray span {
+  display: grid;
+  pointer-events: none;
+}
+.brick,
+.preview {
+  position: relative;
+}
+.tone1 {
+  --wood: #168570;
+  --edge: #064939;
+}
+.tone2 {
+  --wood: #df7927;
+  --edge: #853813;
+}
+.tone3 {
+  --wood: #457cbb;
+  --edge: #1d406b;
+}
+.sudoku .brick,
+.woodBoard button.preview {
+  border-radius: 13%;
+  background:
+    repeating-linear-gradient(
+      168deg,
+      transparent 0 4px,
+      #ffffff14 5px,
+      transparent 7px
+    ),
+    linear-gradient(145deg, #ffffff33, transparent 60%, #0002), var(--wood);
+  border: 1px solid var(--edge);
+  box-shadow:
+    inset 2px 3px #ffffff52,
+    inset -2px -3px #0003;
+}
+.woodBoard button.preview {
+  --wood: #afeaba;
+  --edge: #096750;
+}
+.tray b:first-child:after,
+.anchor:after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 37%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 0 1.5px #402508;
+}
+.anchor:after {
+  background: #086951;
+}
+.woodBoard button.invalid {
+  outline: 3px solid #b42019;
+}
+.woodBoard button:focus-visible {
+  outline: 3px solid #292049;
+}
+.guide {
+  min-height: 3em;
+  display: grid;
+  place-items: center;
+  padding: 6px 0;
+}
+.objective {
+  margin: 0 auto 10px;
+  font-size: 0.95em;
+  line-height: 1.2;
+}
+.victory {
+  background: #fff1d5;
+  border: 2px solid #e6bc81;
+  padding: 28px 16px;
+  border-radius: 22px;
+  margin-top: 20px;
+}
+.victory strong {
+  color: #086951;
+  font-size: 1.7em;
+}
+.victory .primary {
+  min-height: 58px;
+  border: 0;
+}
+.sudoku .tools {
+  margin-bottom: 10px;
+}
