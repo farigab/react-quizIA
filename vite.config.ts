@@ -10,12 +10,12 @@ export default defineConfig({
       manifestFilename: 'site.webmanifest',
       includeAssets: [],
       manifest: {
-        name: 'Quiz IA',
-        short_name: 'Quiz',
+        name: 'Boa Jogada',
+        short_name: 'Boa Jogada',
         start_url: '/',
         display: 'standalone',
         background_color: '#ffffff',
-        theme_color: '#4f46e5',
+        theme_color: '#086951',
         icons: [
           {
             src: '/android-chrome-192x192.png',
@@ -30,7 +30,8 @@ export default defineConfig({
         ]
       },
       workbox: {
-        navigateFallback: '/offline.html',
+        globPatterns: ['**/*.{js,css,html,woff2,png,ico,webmanifest}'],
+        navigateFallback: '/index.html',
         runtimeCaching: [
           {
             urlPattern: /\/api\/.*/,

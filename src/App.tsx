@@ -1,229 +1,177 @@
-import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
-import {
-  Box,
-  Button,
-  Container,
-  CssBaseline,
-  ThemeProvider,
-  Typography,
-} from '@mui/material';
+import { useEffect, useState } from 'react';
+import ArrowForward from '@mui/icons-material/ArrowForwardRounded';
+import Trophy from '@mui/icons-material/EmojiEventsRounded';
+import Art from './Art';
+import { Quiz, Memory, Words, MathGame, Tic, Order } from './Games';
+import '@fontsource-variable/nunito/index.css';
 
-import FinalScreen from './components/FinalScreen';
-import IntroScreen from './components/IntroScreen';
-import LoadingScreen from './components/LoadingScreen';
-import QuestionScreen from './components/QuestionScreen';
-import { useQuiz } from './hooks/useQuiz';
-import theme from './theme';
-
+const games = [
+  ['quiz', 'Quiz', 'Responda às perguntas', Quiz],
+  ['memoria', 'Memória', 'Encontre os pares', Memory],
+  ['palavras', 'Palavras', 'Organize as letras', Words],
+  ['contas', 'Contas', 'Resolva os cálculos', MathGame],
+  ['velha', 'Jogo da velha', 'Faça três em linha', Tic],
+  ['ordem', 'Em ordem', 'Do menor ao maior', Order],
+] as const;
+function read(key: string) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+function save(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    /* session only */
+  }
+}
+const route = () => location.hash.slice(1);
+const recordKey = 'showdo_miau_highscore';
 export default function App() {
-  const {
-    screen,
-    currentTheme,
-    current,
-    score,
-    highScore,
-    isNewRecord,
-    answered,
-    chosenIdx,
-    correctIdx,
-    currentQuestion,
-    selected,
-    progressPct,
-    answeredProgressPct,
-    autoAdvanceProgress,
-    loadError,
-    startGame,
-    handleChoice,
-    handleNext,
-    triggerAutoAdvance,
-    resetToIntro,
-  } = useQuiz();
-
-  const showControls = screen === 'question' || screen === 'loading';
-
+  const [page, setPage] = useState(route);
+  const [large, size] = useState(() => read('large') === 'true');
+  const [results, update] = useState(() =>
+    games.map(([slug]) => read('last-' + slug)),
+  );
+  useEffect(() => {
+    function navigate() {
+      setPage(route());
+      window.scrollTo(0, 0);
+    }
+    window.addEventListener('hashchange', navigate);
+    return () => window.removeEventListener('hashchange', navigate);
+  }, []);
+  const index = games.findIndex((g) => g[0] === page);
+  const game = games[index];
   return (
-    <ThemeProvider theme={theme}>
-      <CssBaseline />
-
-      {/* ── Top progress bar – only during a quiz ── */}
-      <Box
-        aria-hidden="true"
-        sx={{
-          position: 'fixed',
-          top: 0, left: 0, right: 0,
-          height: 3,
-          bgcolor: 'rgba(0,0,0,0.06)',
-          zIndex: 1200,
-          opacity: screen === 'question' ? 1 : 0,
-          transition: 'opacity 0.3s ease',
-        }}
-      >
-        <Box
-          sx={{
-            height: '100%',
-            bgcolor: '#5c67f2',
-            width: `${answeredProgressPct}%`,
-            transition: 'width 0.45s cubic-bezier(0.4,0,0.2,1)',
-            borderRadius: '0 999px 999px 0',
+    <div className={large ? 'large' : ''}>
+      <header>
+        <nav>
+          <a className="brand" href="#">
+            <svg
+              width="38"
+              height="38"
+              viewBox="0 0 40 40"
+              fill="#08705a"
+              aria-hidden
+            >
+              {[0, 90, 180, 270].map((a) => (
+                <path
+                  key={a}
+                  transform={`rotate(${a} 20 20)`}
+                  d="M19 19H10A9 9 0 1 1 19 10Z"
+                />
+              ))}
+            </svg>
+            Boa Jogada
+          </a>
+          <button
+            aria-label="Letras maiores"
+            aria-pressed={large}
+            onClick={() => {
+              save('large', String(!large));
+              size(!large);
+            }}
+          >
+            A{large ? '−' : '+'}
+          </button>
+          <a className="results" href="#resultados">
+            <Trophy /> Resultados
+          </a>
+        </nav>
+      </header>
+      <main>
+        {game || page === 'resultados' ? (
+          <>
+            <a className="back" href="#">
+              ← Todos os jogos
+            </a>
+            {game ? (
+              <Session
+                key={page}
+                game={game}
+                finish={(text) => {
+                  save('last-' + page, text);
+                  update(results.map((r, i) => (i === index ? text : r)));
+                }}
+              />
+            ) : (
+              <section>
+                <h1>Últimos resultados</h1>
+                <p>Recorde no quiz: {read(recordKey) || 0} de 10</p>
+                {games.map(([slug, title], i) => (
+                  <a className="row" key={slug} href={'#' + slug}>
+                    <strong>{title}</strong>
+                    {results[i] || 'Jogar'} <ArrowForward />
+                  </a>
+                ))}
+              </section>
+            )}
+          </>
+        ) : (
+          <>
+            <h1>Escolha seu jogo</h1>
+            <p>Jogue no seu ritmo, sem limite de tempo.</p>
+            <div className="catalog">
+              {games.map(([slug, title, hint], i) => (
+                <a key={slug} href={'#' + slug}>
+                  <div className="picture">
+                    <Art id={i} />
+                  </div>
+                  <div className="caption">
+                    <strong>{title}</strong>
+                    <span>{hint}</span>
+                    <i>
+                      <ArrowForward />
+                    </i>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </>
+        )}
+      </main>
+    </div>
+  );
+}
+function Session({
+  game,
+  finish,
+}: {
+  game: (typeof games)[number];
+  finish: (s: string) => void;
+}) {
+  const Game = game[3];
+  const [result, set] = useState('');
+  return (
+    <section>
+      <h1>{game[1]}</h1>
+      {result ? (
+        <div role="status">
+          <Trophy style={{ color: '#cb8000', fontSize: 72 }} />
+          <h2>{result}</h2>
+          <button className="primary" onClick={() => set('')}>
+            Jogar de novo
+          </button>
+          <a className="back" href="#">
+            Escolher outro jogo
+          </a>
+        </div>
+      ) : (
+        <Game
+          done={(s, score) => {
+            if (game[0] === 'quiz' && score !== undefined && score > Number(read(recordKey))) {
+              save(recordKey, String(score));
+              s = 'Novo recorde! ' + s;
+            }
+            finish(s);
+            set(s);
+            window.scrollTo(0, 0);
           }}
         />
-      </Box>
-
-      <a href="#main" className="skip-link">Pular para o conteúdo</a>
-
-      <Container
-        component="div"
-        maxWidth="sm"
-        sx={{
-          minHeight: '100svh',
-          display: 'flex',
-          flexDirection: 'column',
-          pt: { xs: '56px', sm: '64px' },
-          pb: { xs: 4, sm: 5 },
-          px: { xs: 2.5, sm: 4 },
-        }}
-      >
-        {/* ── Header ── */}
-        <Box
-          component="header"
-          sx={{
-            position: 'fixed',
-            top: 3,                          // sits below the progress stripe
-            left: 0, right: 0,
-            zIndex: 1100,
-            backdropFilter: 'blur(10px)',
-            WebkitBackdropFilter: 'blur(10px)',
-            background: 'rgba(247,246,243,0.88)',
-          }}
-        >
-          <Container maxWidth="sm" sx={{ px: { xs: 2.5, sm: 4 } }}>
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                height: 52,
-                borderBottom: '1px solid',
-                borderColor: 'divider',
-              }}
-            >
-              {/* Logo */}
-              <Box
-                sx={{ display: 'flex', alignItems: 'center', gap: 1, cursor: 'default' }}
-                onClick={screen !== 'question' ? undefined : undefined}
-              >
-                <Box
-                  sx={{
-                    width: 26, height: 26,
-                    borderRadius: '8px',
-                    background: '#111',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    fontSize: '13px', color: '#fff', flexShrink: 0,
-                  }}
-                >
-                  ✦
-                </Box>
-                <Typography
-                  sx={{
-                    fontFamily: '"Syne", sans-serif',
-                    fontWeight: 800,
-                    fontSize: '1rem',
-                    letterSpacing: '-0.04em',
-                    color: '#111',
-                  }}
-                >
-                  Quiz IA
-                </Typography>
-
-                {/* Active theme tag */}
-                {currentTheme && screen !== 'intro' && (
-                  <Typography
-                    sx={{
-                      fontSize: '0.72rem',
-                      fontWeight: 600,
-                      color: 'text.secondary',
-                      bgcolor: 'rgba(0,0,0,0.05)',
-                      px: 1, py: 0.25,
-                      borderRadius: '6px',
-                      letterSpacing: '-0.01em',
-                    }}
-                  >
-                    {currentTheme}
-                  </Typography>
-                )}
-              </Box>
-
-              {/* Right side */}
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                {/* Score */}
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                  <EmojiEventsIcon sx={{ fontSize: 14, color: '#f59e0b' }} />
-                  <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}>
-                    {score}
-                  </Typography>
-                </Box>
-
-                {/* Quit */}
-                {showControls && (
-                  <Button
-                    size="small"
-                    onClick={resetToIntro}
-                    sx={{
-                      color: 'text.secondary',
-                      fontSize: '0.8rem',
-                      fontWeight: 600,
-                      textTransform: 'none',
-                      minWidth: 0,
-                      px: 0,
-                      py: 0,
-                      minHeight: 0,
-                      '&:hover': { color: '#111', background: 'transparent' },
-                    }}
-                  >
-                    Sair
-                  </Button>
-                )}
-              </Box>
-            </Box>
-          </Container>
-        </Box>
-
-        {/* ── Main content ── */}
-        <Box component="main" id="main" sx={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-          {screen === 'intro' && (
-            <IntroScreen onStart={startGame} loadError={loadError} />
-          )}
-          {screen === 'loading' && (
-            <LoadingScreen theme={currentTheme} />
-          )}
-          {screen === 'question' && currentQuestion && (
-            <QuestionScreen
-              question={currentQuestion}
-              current={current}
-              total={selected.length}
-              score={score}
-              answered={answered}
-              chosenIdx={chosenIdx}
-              correctIdx={correctIdx}
-              progressPct={progressPct}
-              answeredProgressPct={answeredProgressPct}
-              autoAdvanceProgress={autoAdvanceProgress}
-              onChoice={handleChoice}
-              onNext={handleNext}
-              onAnswered={triggerAutoAdvance}
-            />
-          )}
-          {screen === 'final' && (
-            <FinalScreen
-              score={score}
-              total={selected.length || 10}
-              highScore={highScore}
-              isNewRecord={isNewRecord}
-              onRestart={resetToIntro}
-            />
-          )}
-        </Box>
-      </Container>
-    </ThemeProvider>
+      )}
+    </section>
   );
 }
